@@ -1,0 +1,2 @@
+Refund Policy: Duplicate UPI payments are eligible for 100% refund within 24 hours of verification.
+API Rate Limits: Free tier allows 100 req/min. Growth tier allows 5000 req/min after compliance check.

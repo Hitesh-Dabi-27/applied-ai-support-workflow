@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>FDE Workflow UI</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      .box {
+        border: 1px solid #ccc;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      textarea,
+      input {
+        width: 100%;
+        margin: 8px 0;
+        padding: 8px;
+        box-sizing: border-box;
+      }
+      button {
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      pre {
+        background: #111;
+        color: #0f0;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>FDE Workflow Prototype</h2>
+
+    <div class="box">
+      <h3>1. Lead Extractor</h3>
+      <textarea id="leadText" rows="2">
+Hi I am Rahul from Zomato, need 50 laptops urgently</textarea
+      >
+      <button onclick="extractLead()">Extract</button>
+      <pre id="leadOut"></pre>
+    </div>
+
+    <div class="box">
+      <h3>2. Policy Q&amp;A</h3>
+      <textarea id="policyText" rows="2">
+Refunds are allowed within 7 days of purchase.</textarea
+      >
+      <input id="policyQ" value="Can I get a refund after 15 days?" />
+      <button onclick="askPolicy()">Ask</button>
+      <pre id="policyOut"></pre>
+    </div>
+
+    <div class="box">
+      <h3>3. CSV Triage</h3>
+      <input type="file" id="csvFile" accept=".csv" />
+      <input id="textCol" value="message" placeholder="text column name" />
+      <button onclick="triageCsv()">Run &amp; Download CSV</button>
+      <pre id="csvOut"></pre>
+    </div>
+
+    <div class="box">
+      <h3>4. Order Status Agent</h3>
+      <input
+        id="agentQuestion"
+        value="Order ORD-102 ka status kya hai?"
+        placeholder="e.g. Order ORD-102 ka status kya hai?"
+      />
+      <button onclick="askAgent()">Check Order</button>
+      <pre id="agentOut"></pre>
+    </div>
+
+    <script>
+      async function extractLead() {
+        const fd = new FormData();
+        fd.append("text", document.getElementById("leadText").value);
+        const res = await fetch("/extract-lead", { method: "POST", body: fd });
+        document.getElementById("leadOut").textContent = JSON.stringify(
+          await res.json(),
+          null,
+          2,
+        );
+      }
+
+      async function askPolicy() {
+        const fd = new FormData();
+        fd.append("policy_text", document.getElementById("policyText").value);
+        fd.append("question", document.getElementById("policyQ").value);
+        const res = await fetch("/policy-ask", { method: "POST", body: fd });
+        document.getElementById("policyOut").textContent = JSON.stringify(
+          await res.json(),
+          null,
+          2,
+        );
+      }
+
+      async function triageCsv() {
+        const file = document.getElementById("csvFile").files[0];
+        if (!file) return alert("CSV choose kar");
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("text_col", document.getElementById("textCol").value);
+        const res = await fetch("/triage-csv", { method: "POST", body: fd });
+        if (!res.ok) {
+          document.getElementById("csvOut").textContent = await res.text();
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "triaged_tickets.csv";
+        a.click();
+        document.getElementById("csvOut").textContent =
+          "Downloaded triaged_tickets.csv";
+      }
+
+      async function askAgent() {
+        const question = document.getElementById("agentQuestion").value;
+        const res = await fetch("/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        const data = (await res.ok)
+          ? await res.json()
+          : { error: await res.text() };
+        document.getElementById("agentOut").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+    </script>
+  </body>
+</html>

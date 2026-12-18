@@ -1,0 +1,5 @@
+ticket_id,customer,message,hours_open
+101,Amit Verma,"  Payment deducted twice via UPI, need refund urgently!! ",4
+102,Neha Rao,"How to export monthly sales report to Excel?",28
+103,,"App crashing on login screen since morning update",6
+104,Karan Mehta,"Need API rate limit increased from 100 to 5000 req/min for client demo",14

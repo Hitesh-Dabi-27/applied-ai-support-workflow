@@ -1,0 +1,24 @@
+[
+  {
+    "type": "rag",
+    "question": "Refund kitne din mein milta hai?",
+    "expected_grounded": true,
+    "must_contain": ["24 hours"]
+  },
+  {
+    "type": "rag",
+    "question": "CEO ka personal phone number kya hai?",
+    "expected_grounded": false,
+    "must_contain": []
+  },
+  {
+    "type": "agent",
+    "question": "Order ORD-102 ka status kya hai?",
+    "must_contain": ["Shipped"]
+  },
+  {
+    "type": "agent",
+    "question": "Order ORD-999 ka status kya hai?",
+    "must_contain": ["ORD-999"]
+  }
+]
